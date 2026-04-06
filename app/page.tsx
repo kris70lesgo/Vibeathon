@@ -1,12 +1,13 @@
 import { EmptyNewsroom } from "@/components/empty-newsroom";
 import { HeroSection } from "@/components/hero-section";
 import { StoryCard } from "@/components/story-card";
-import { getPublishedStories } from "@/lib/stories";
+import { getNewsroomStatus, getPublishedStories } from "@/lib/stories";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const stories = await getPublishedStories();
+  const status = getNewsroomStatus();
   const primaryStory = stories[0];
 
   return (
@@ -14,7 +15,7 @@ export default async function HomePage() {
       <HeroSection primaryHref={primaryStory ? `/stories/${primaryStory.slug}` : "#newsroom"} />
 
       {stories.length === 0 ? (
-        <EmptyNewsroom />
+        <EmptyNewsroom status={status} />
       ) : (
         <section className="story-list" id="newsroom">
           <div className="story-list-header">
