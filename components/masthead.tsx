@@ -1,20 +1,36 @@
+"use client";
+
 import Link from "next/link";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function Masthead() {
   return (
     <header className="masthead">
-      <div>
+      <div className="masthead-bar">
         <Link className="brand" href="/">
-          Veritas AI
+          VERTIAS
         </Link>
-        <p className="tagline">
-          Source-backed reporting on AI and startups.
-        </p>
+
+        <div className="masthead-actions">
+          <ThemeToggle />
+          <Link className="nav-button" href="/admin">
+            Console
+          </Link>
+        </div>
+
+        <details className="mobile-nav">
+          <summary aria-label="Toggle navigation">
+            <span />
+            <span />
+            <span />
+          </summary>
+          <div className="mobile-nav-panel">
+            <Link className="mobile-nav-button" href="/admin">
+              Console
+            </Link>
+          </div>
+        </details>
       </div>
-      <nav className="masthead-nav">
-        <Link href="/">Latest</Link>
-        <Link href="/about">Method</Link>
-      </nav>
     </header>
   );
 }

@@ -20,7 +20,13 @@ export async function runIngest() {
     result.status === "fulfilled" ? result.value : []
   );
 
-  return toSourceRecords(articles).slice(0, PIPELINE_LIMITS.maxSourcesPerRun);
+  return toSourceRecords(articles)
+    .sort((a, b) => {
+      const trustDelta = b.trustScore - a.trustScore;
+      if (trustDelta !== 0) return trustDelta;
+      return new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime();
+    })
+    .slice(0, PIPELINE_LIMITS.maxSourcesPerRun);
 }
 
 export function toSourceRecords(articles: ProviderArticle[]): SourceRecord[] {

@@ -13,7 +13,11 @@ export function NewsroomStatusPanel({
         <p className="section-label">Newsroom monitor</p>
         <div className={`status-chip status-${status.state}`}>{status.state}</div>
       </div>
-      <h1>Latest reports</h1>
+      <h2>Latest reports</h2>
+      <p className="status-intro">
+        The surface below updates from the live pipeline. Every story shown here has cleared the
+        current publication threshold and been written from corroborated source material.
+      </p>
       <div className="status-grid">
         <div className="status-metric">
           <span className="metric-label">Mode</span>

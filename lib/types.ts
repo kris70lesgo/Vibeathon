@@ -29,6 +29,8 @@ export interface SourceRecord {
   rawExcerpt: string;
   rawBody: string;
   canonicalUrl: string | null;
+  imageUrl?: string | null;
+  faviconUrl?: string | null;
   trustScore: number;
   fetchStatus: FetchStatus;
   parserStatus: "unparsed" | "parsed" | "rejected" | "failed";
@@ -84,6 +86,8 @@ export interface SourceSnapshot {
   title: string;
   publishedAt: string;
   trustScore: number;
+  imageUrl?: string | null;
+  faviconUrl?: string | null;
 }
 
 export interface ProviderArticle {

@@ -5,7 +5,7 @@ export default function AboutPage() {
       <h1>How Veritas AI decides a story is ready.</h1>
       <p>
         Veritas AI is built around one editorial rule: no story is published until at
-        least three trusted sources align on the core event. That rule is enforced in
+        least one trusted domain supports the core event. That rule is enforced in
         the pipeline, not left as a soft guideline.
       </p>
       <p>

@@ -1,10 +1,15 @@
 import { StoryRecord } from "@/lib/types";
+import { StoryComments } from "@/components/story-comments";
 
 export function StoryPage({ story }: { story: StoryRecord }) {
+  const leadImage = story.sourceSnapshot.find((source) => source.imageUrl)?.imageUrl;
   const paragraphs = story.bodyMarkdown
     .split(/\n{2,}/)
     .map((block) => block.trim())
     .filter(Boolean);
+  const populatedFacts = Object.entries(story.keyFacts).filter(([, value]) =>
+    Array.isArray(value) ? value.length > 0 : String(value).trim().length > 0
+  );
 
   return (
     <div className="story-layout">
@@ -18,6 +23,11 @@ export function StoryPage({ story }: { story: StoryRecord }) {
         <h1>{story.headline}</h1>
         <p className="story-deck story-deck-large">{story.deck}</p>
         <p className="article-summary">{story.verificationSummary}</p>
+        {leadImage ? (
+          <div className="article-lead-image">
+            <img alt={story.headline} src={leadImage} />
+          </div>
+        ) : null}
         <div className="story-body">
           {paragraphs.map((paragraph, index) => (
             <p key={`${story.id}-${index}`}>{paragraph}</p>
@@ -28,7 +38,7 @@ export function StoryPage({ story }: { story: StoryRecord }) {
         <section className="rail-card">
           <p className="section-label">Key facts</p>
           <ul className="rail-list">
-            {Object.entries(story.keyFacts).map(([key, value]) => (
+            {populatedFacts.map(([key, value]) => (
               <li key={key}>
                 <strong>{key}</strong>
                 <span>{Array.isArray(value) ? value.join(", ") : String(value)}</span>
@@ -41,7 +51,12 @@ export function StoryPage({ story }: { story: StoryRecord }) {
           <ul className="rail-list">
             {story.sourceSnapshot.map((source) => (
               <li key={source.id}>
-                <strong>{source.sourceName}</strong>
+                <strong className="source-heading">
+                  {source.faviconUrl ? (
+                    <img alt="" aria-hidden="true" className="source-favicon" src={source.faviconUrl} />
+                  ) : null}
+                  <span>{source.sourceName}</span>
+                </strong>
                 <a href={source.url} target="_blank" rel="noreferrer">
                   {source.title}
                 </a>
@@ -50,6 +65,9 @@ export function StoryPage({ story }: { story: StoryRecord }) {
           </ul>
         </section>
       </aside>
+      <section className="story-comments-shell" aria-label="Reader comments">
+        <StoryComments slug={story.slug} />
+      </section>
     </div>
   );
 }

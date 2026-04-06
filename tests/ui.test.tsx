@@ -13,6 +13,7 @@ describe("UI components", () => {
   it("renders story metadata on cards and story pages", () => {
     render(<StoryCard story={MOCK_STORIES[0]} />);
     expect(screen.getByText(/confidence/i)).toBeInTheDocument();
+    expect(screen.getAllByRole("img").length).toBeGreaterThan(0);
 
     render(<StoryPage story={MOCK_STORIES[0]} />);
     expect(screen.getByText(/Veritas AI report/i)).toBeInTheDocument();

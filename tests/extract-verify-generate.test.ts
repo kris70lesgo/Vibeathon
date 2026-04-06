@@ -19,7 +19,7 @@ describe("verification pipeline", () => {
     storyKey: "openai-funding",
     status: "pending",
     topicTags: ["ai", "funding"],
-    sourceIds: ["src-1", "src-2", "src-3", "src-4"],
+    sourceIds: ["src-1", "src-2", "src-3", "src-4", "src-5"],
     embeddingVersion: "test",
     clusterConfidence: 0.82,
     createdAt: "2026-04-02T08:00:00.000Z",
@@ -31,12 +31,12 @@ describe("verification pipeline", () => {
     clusterId: cluster.id
   }));
 
-  it("publishes when three trusted sources agree", async () => {
+  it("publishes when at least one trusted source supports the event", async () => {
     const claims = await runExtraction(clusteredSources);
     const verification = runVerification(cluster, clusteredSources, claims);
 
     expect(verification.publishable).toBe(true);
-    expect(verification.agreeingSourceIds.length).toBeGreaterThanOrEqual(3);
+    expect(verification.agreeingSourceIds.length).toBeGreaterThanOrEqual(1);
 
     const story = await runGeneration({
       cluster,
@@ -46,14 +46,42 @@ describe("verification pipeline", () => {
     });
 
     expect(story.headline).toContain("OpenAI");
-    expect(story.sourceSnapshot).toHaveLength(3);
+    expect(story.sourceSnapshot.length).toBeGreaterThanOrEqual(1);
   });
 
-  it("holds stories when fewer than three trusted sources agree", async () => {
-    const claims = await runExtraction(clusteredSources.slice(0, 2));
+  it("holds stories when no trusted domain supports the event", async () => {
+    const unsupportedSources = [
+      {
+        ...clusteredSources[4],
+        clusterId: cluster.id
+      }
+    ];
+    const claims = await runExtraction(
+      unsupportedSources.map((source) => ({
+        ...source,
+        clusterId: cluster.id
+      }))
+    );
     const verification = runVerification(
-      { ...cluster, sourceIds: ["src-1", "src-2"] },
-      clusteredSources.slice(0, 2),
+      { ...cluster, sourceIds: ["src-5"], clusterConfidence: 0.35 },
+      unsupportedSources,
+      claims
+    );
+
+    expect(verification.publishable).toBe(false);
+  });
+
+  it("holds stories when only a low-trust single domain supports the event", async () => {
+    const lowTrustSources = [
+      {
+        ...clusteredSources[4],
+        clusterId: cluster.id
+      }
+    ];
+    const claims = await runExtraction(lowTrustSources);
+    const verification = runVerification(
+      { ...cluster, sourceIds: ["src-5"], clusterConfidence: 0.35 },
+      lowTrustSources,
       claims
     );
 

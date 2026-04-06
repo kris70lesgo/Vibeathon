@@ -19,30 +19,40 @@ function ensureClient() {
 
 export class SupabaseNewsRepository implements NewsRepository {
   async saveSources(sources: SourceRecord[]) {
-    if (sources.length === 0) return;
+    const uniqueSources = uniqueBy(sources, (source) => source.id);
+    if (uniqueSources.length === 0) return;
     const client = ensureClient();
-    const { error } = await client.from("sources").upsert(
-      sources.map((source) => ({
-        id: source.id,
-        provider: source.provider,
-        source_name: source.sourceName,
-        domain: source.domain,
-        url: source.url,
-        title: source.title,
-        published_at: source.publishedAt,
-        raw_excerpt: source.rawExcerpt,
-        raw_body: source.rawBody,
-        canonical_url: source.canonicalUrl,
-        trust_score: source.trustScore,
-        fetch_status: source.fetchStatus,
-        parser_status: source.parserStatus,
-        fetch_error: source.fetchError,
-        language: source.language,
-        topic_tags: source.topicTags,
-        embedding: source.embedding ?? null,
-        cluster_id: source.clusterId ?? null
-      }))
-    );
+    const rows = uniqueSources.map((source) => ({
+      id: source.id,
+      provider: source.provider,
+      source_name: source.sourceName,
+      domain: source.domain,
+      url: source.url,
+      title: source.title,
+      published_at: source.publishedAt,
+      raw_excerpt: source.rawExcerpt,
+      raw_body: source.rawBody,
+      canonical_url: source.canonicalUrl,
+      image_url: source.imageUrl ?? null,
+      favicon_url: source.faviconUrl ?? null,
+      trust_score: source.trustScore,
+      fetch_status: source.fetchStatus,
+      parser_status: source.parserStatus,
+      fetch_error: source.fetchError,
+      language: source.language,
+      topic_tags: source.topicTags,
+      embedding: source.embedding ?? null,
+      cluster_id: source.clusterId ?? null
+    }));
+
+    const { error } = await client.from("sources").upsert(rows);
+    if (error && hasMissingMediaColumn(error.message)) {
+      const fallbackRows = rows.map(({ image_url, favicon_url, ...rest }) => rest);
+      const retry = await client.from("sources").upsert(fallbackRows);
+      if (retry.error) throw retry.error;
+      return;
+    }
+
     if (error) throw error;
   }
 
@@ -58,10 +68,11 @@ export class SupabaseNewsRepository implements NewsRepository {
   }
 
   async saveClusters(clusters: ClusterRecord[]) {
-    if (clusters.length === 0) return;
+    const uniqueClusters = uniqueBy(clusters, (cluster) => cluster.id);
+    if (uniqueClusters.length === 0) return;
     const client = ensureClient();
     const { error } = await client.from("clusters").upsert(
-      clusters.map((cluster) => ({
+      uniqueClusters.map((cluster) => ({
         id: cluster.id,
         story_key: cluster.storyKey,
         status: cluster.status,
@@ -94,10 +105,11 @@ export class SupabaseNewsRepository implements NewsRepository {
   }
 
   async saveFactClaims(claims: FactClaim[]) {
-    if (claims.length === 0) return;
+    const uniqueClaims = uniqueBy(claims, (claim) => claim.id);
+    if (uniqueClaims.length === 0) return;
     const client = ensureClient();
     const { error } = await client.from("fact_claims").upsert(
-      claims.map((claim) => ({
+      uniqueClaims.map((claim) => ({
         id: claim.id,
         cluster_id: claim.clusterId,
         source_id: claim.sourceId,
@@ -190,6 +202,8 @@ function mapSourceRecord(source: Record<string, unknown>): SourceRecord {
     rawExcerpt: String(source.raw_excerpt ?? ""),
     rawBody: String(source.raw_body ?? ""),
     canonicalUrl: source.canonical_url ? String(source.canonical_url) : null,
+    imageUrl: source.image_url ? String(source.image_url) : null,
+    faviconUrl: source.favicon_url ? String(source.favicon_url) : null,
     trustScore: Number(source.trust_score ?? 0),
     fetchStatus: source.fetch_status as SourceRecord["fetchStatus"],
     parserStatus: source.parser_status as SourceRecord["parserStatus"],
@@ -215,4 +229,18 @@ function mapStoryRecord(story: Record<string, unknown>): StoryRecord {
     sourceSnapshot: (story.source_snapshot as StoryRecord["sourceSnapshot"]) ?? [],
     clusterId: String(story.cluster_id)
   };
+}
+
+function uniqueBy<T>(items: T[], getKey: (item: T) => string) {
+  const seen = new Set<string>();
+  return items.filter((item) => {
+    const key = getKey(item);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function hasMissingMediaColumn(message: string) {
+  return message.includes("image_url") || message.includes("favicon_url");
 }

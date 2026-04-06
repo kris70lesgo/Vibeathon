@@ -30,7 +30,9 @@ export const MOCK_STORIES: StoryRecord[] = [
         url: "https://www.reuters.com/",
         title: "OpenAI deepens enterprise push",
         publishedAt: new Date("2026-04-02T06:00:00Z").toISOString(),
-        trustScore: 0.95
+        trustScore: 0.95,
+        imageUrl: "https://www.reuters.com/favicon.ico",
+        faviconUrl: "https://www.reuters.com/favicon.ico"
       },
       {
         id: "techcrunch-1",
@@ -39,7 +41,9 @@ export const MOCK_STORIES: StoryRecord[] = [
         url: "https://techcrunch.com/",
         title: "OpenAI courts enterprise buyers",
         publishedAt: new Date("2026-04-02T06:40:00Z").toISOString(),
-        trustScore: 0.85
+        trustScore: 0.85,
+        imageUrl: "https://techcrunch.com/wp-content/uploads/2015/02/cropped-cropped-favicon-gradient.png",
+        faviconUrl: "https://techcrunch.com/wp-content/uploads/2015/02/cropped-cropped-favicon-gradient.png"
       },
       {
         id: "venturebeat-1",
@@ -48,7 +52,9 @@ export const MOCK_STORIES: StoryRecord[] = [
         url: "https://venturebeat.com/",
         title: "OpenAI partnership signals expand",
         publishedAt: new Date("2026-04-02T07:10:00Z").toISOString(),
-        trustScore: 0.8
+        trustScore: 0.8,
+        imageUrl: "https://venturebeat.com/wp-content/themes/vb-news/img/favicon.ico",
+        faviconUrl: "https://venturebeat.com/wp-content/themes/vb-news/img/favicon.ico"
       }
     ],
     clusterId: "cluster-openai-enterprise"
